@@ -289,6 +289,15 @@ export async function askFinancialQuestion(userId: string, question: string) {
     }
   }
 
+  if (search.keywords.length > 0 && search.matches.length === 0) {
+    const periodText = search.targetMonth ? `em ${search.targetMonth}` : 'nos últimos 6 meses'
+    const terms = search.keywords.join(', ')
+    return {
+      answer: `Não encontrei nenhuma movimentação relacionada a "${terms}" ${periodText}. Neste mês (${ctx.month}), suas saídas totais somam ${brl(ctx.monthExpense)} e seu saldo disponível é ${brl(ctx.balance)}.`,
+      source: 'deterministic' as const,
+    }
+  }
+
   return {
     answer: `Neste mês (${ctx.month}), você teve ${brl(ctx.monthIncome)} de entradas, ${brl(ctx.monthExpense)} de saídas e seu saldo disponível é ${brl(ctx.balance)}.`,
     source: 'deterministic' as const,

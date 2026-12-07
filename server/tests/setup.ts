@@ -1,6 +1,7 @@
 process.env.NODE_ENV = 'test'
 process.env.LOG_LEVEL = 'silent'
 process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/rk_control_test'
+process.env.DIRECT_URL = 'postgresql://postgres:postgres@localhost:5432/rk_control_test'
 process.env.JWT_ACCESS_SECRET = 'test-access-secret-with-at-least-32-characters-long'
 process.env.JWT_ISSUER = 'rk-control-api'
 process.env.JWT_AUDIENCE = 'rk-control-web'

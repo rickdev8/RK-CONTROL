@@ -58,46 +58,58 @@ export async function callChatCompletion(
     ? env.LLM_BASE_URL
     : `${env.LLM_BASE_URL}/chat/completions`
 
-  const order = getOrderedKeyIndices(keys.length)
+  const modelsToTry = [env.LLM_MODEL]
+  if (env.LLM_FALLBACK_MODEL && env.LLM_FALLBACK_MODEL !== env.LLM_MODEL) {
+    modelsToTry.push(env.LLM_FALLBACK_MODEL)
+  }
 
-  for (const idx of order) {
-    const apiKey = keys[idx]!
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        signal: AbortSignal.timeout(env.LLM_TIMEOUT_MS),
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: env.LLM_MODEL,
-          messages,
-          temperature: opts.temperature ?? 0.3,
-          max_tokens: opts.maxTokens ?? 700,
-        }),
-      })
+  for (const model of modelsToTry) {
+    const order = getOrderedKeyIndices(keys.length)
 
-      if (!response.ok) {
-        if ([401, 402, 403, 429].includes(response.status) || response.status >= 500) {
-          markKeyCooldown(idx, response.status)
-          continue
+    for (const idx of order) {
+      const apiKey = keys[idx]!
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          signal: AbortSignal.timeout(env.LLM_TIMEOUT_MS),
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: opts.temperature ?? 0.3,
+            max_tokens: opts.maxTokens ?? 700,
+          }),
+        })
+
+        if (!response.ok) {
+          // 503 indica sobrecarga do modelo específico: pula logo para o modelo fallback sem queimar todas as chaves.
+          if (response.status === 503 && model !== modelsToTry[modelsToTry.length - 1]) {
+            logger.warn({ model, status: 503 }, 'modelo sobrecarregado (503); tentando modelo fallback')
+            break
+          }
+          if ([401, 402, 403, 429].includes(response.status) || response.status >= 500) {
+            markKeyCooldown(idx, response.status)
+            continue
+          }
+          logger.warn({ status: response.status, keyIndex: idx, model, endpoint }, 'LLM gateway retornou erro HTTP')
+          return null
         }
-        logger.warn({ status: response.status, keyIndex: idx, endpoint }, 'LLM gateway retornou erro HTTP')
-        return null
-      }
 
-      const json = (await response.json()) as {
-        choices?: Array<{ message?: { content?: string | null } }>
+        const json = (await response.json()) as {
+          choices?: Array<{ message?: { content?: string | null } }>
+        }
+        const content = json.choices?.[0]?.message?.content?.trim()
+        if (content) {
+          roundRobinCursor = (idx + 1) % keys.length
+          return content
+        }
+      } catch (error) {
+        markKeyCooldown(idx, 504)
+        logger.warn({ err: (error as Error)?.message, keyIndex: idx, model, endpoint }, 'falha/timeout na chave de IA')
       }
-      const content = json.choices?.[0]?.message?.content?.trim()
-      if (content) {
-        roundRobinCursor = (idx + 1) % keys.length
-        return content
-      }
-    } catch (error) {
-      markKeyCooldown(idx, 504)
-      logger.warn({ err: (error as Error)?.message, keyIndex: idx, endpoint }, 'falha/timeout na chave de IA')
     }
   }
 

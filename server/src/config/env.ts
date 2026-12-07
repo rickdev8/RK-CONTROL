@@ -59,6 +59,11 @@ const envSchema = z.object({
         : [],
     ),
   LLM_MODEL: z.string().default('gemini-3.6-flash'),
+  LLM_FALLBACK_MODEL: z
+    .string()
+    .optional()
+    .default('gemini-3.5-flash-lite')
+    .transform((value) => (value ? value.trim() : undefined)),
   LLM_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60_000).default(10_000),
 
   RESEND_API_KEY: z.string().optional().transform((value) => (value ? value.trim() : undefined)),
