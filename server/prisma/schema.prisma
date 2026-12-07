@@ -1,0 +1,322 @@
+// RK control — modelo de dados
+// Convenções:
+//  - Tabelas/colunas em snake_case no banco (@@map/@map), camelCase no código.
+//  - Valores monetários em NUMERIC(14,2) (nunca float).
+//  - Todo dado financeiro pertence a um usuário (user_id) e é sempre filtrado por ele.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Supabase: use a URL do pooler (porta 6543, ?pgbouncer=true) em runtime
+  url       = env("DATABASE_URL")
+  // Supabase: conexão direta (porta 5432) para migrations
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum TokenType {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CREDIT_CARD
+  CASH
+  INVESTMENT
+}
+
+enum TransactionKind {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionOrigin {
+  MANUAL
+  AI
+  IMPORT
+}
+
+enum NotificationType {
+  BUDGET_ALERT
+  GOAL_PROGRESS
+  INSIGHT
+  SECURITY
+  SYSTEM
+}
+
+enum InsightKind {
+  SAVING
+  ATTENTION
+  POSITIVE
+}
+
+enum InsightFeedback {
+  HELPFUL
+  NOT_HELPFUL
+}
+
+model User {
+  id                  String          @id @default(uuid()) @db.Uuid
+  email               String          @unique
+  name                String          @db.VarChar(120)
+  avatarUrl           String?         @map("avatar_url") @db.Text
+  passwordHash        String          @map("password_hash")
+  role                Role            @default(USER)
+  emailVerifiedAt     DateTime?       @map("email_verified_at")
+  failedLoginAttempts Int             @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?       @map("locked_until")
+  passwordChangedAt   DateTime?       @map("password_changed_at")
+  lastLoginAt         DateTime?       @map("last_login_at")
+  theme               ThemePreference @default(SYSTEM)
+  budgetAlerts        Boolean         @default(true) @map("budget_alerts")
+  weeklySummary       Boolean         @default(false) @map("weekly_summary")
+  currency            String          @default("BRL") @db.Char(3)
+  locale              String          @default("pt-BR") @db.VarChar(10)
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  accounts           Account[]
+  categories         Category[]
+  transactions       Transaction[]
+  budgets            Budget[]
+  goals              Goal[]
+  goalContributions  GoalContribution[]
+  notifications      Notification[]
+  insights           Insight[]
+  auditLogs          AuditLog[]
+
+  @@map("users")
+}
+
+/// Sessão de refresh token. O token nunca é salvo em texto puro (apenas SHA-256).
+/// Rotação a cada uso; reutilização de um token já rotacionado revoga toda a família.
+model Session {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  familyId     String    @map("family_id") @db.Uuid
+  tokenHash    String    @unique @map("token_hash")
+  userAgent    String?   @map("user_agent") @db.VarChar(512)
+  ip           String?   @db.VarChar(64)
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  replacedById String?   @map("replaced_by_id") @db.Uuid
+  lastUsedAt   DateTime? @map("last_used_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      TokenType
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("verification_tokens")
+}
+
+model Account {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @map("user_id") @db.Uuid
+  name           String      @db.VarChar(80)
+  type           AccountType
+  initialBalance Decimal     @default(0) @map("initial_balance") @db.Decimal(14, 2)
+  color          String?     @db.VarChar(9)
+  archivedAt     DateTime?   @map("archived_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Category {
+  id         String          @id @default(uuid()) @db.Uuid
+  userId     String          @map("user_id") @db.Uuid
+  name       String          @db.VarChar(60)
+  kind       TransactionKind
+  color      String          @db.VarChar(9)
+  icon       String          @db.VarChar(8)
+  archivedAt DateTime?       @map("archived_at")
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budget       Budget?
+
+  @@unique([userId, kind, name])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Transaction {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @map("user_id") @db.Uuid
+  accountId        String            @map("account_id") @db.Uuid
+  categoryId       String?           @map("category_id") @db.Uuid
+  kind             TransactionKind
+  /// Sempre positivo; o sinal é dado por `kind`.
+  amount           Decimal           @db.Decimal(14, 2)
+  description      String            @db.VarChar(160)
+  notes            String?           @db.VarChar(1000)
+  occurredOn       DateTime          @map("occurred_on") @db.Date
+  origin           TransactionOrigin @default(MANUAL)
+  sourceText       String?           @map("source_text") @db.VarChar(2000)
+  sourceImageName  String?           @map("source_image_name") @db.VarChar(255)
+  recurring        Boolean           @default(false)
+  installmentIndex Int?              @map("installment_index") @db.SmallInt
+  installmentTotal Int?              @map("installment_total") @db.SmallInt
+  deletedAt        DateTime?         @map("deleted_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredOn(sort: Desc)])
+  @@index([userId, categoryId, occurredOn])
+  @@index([userId, accountId, occurredOn])
+  @@index([userId, kind, occurredOn])
+  @@map("transactions")
+}
+
+/// Limite mensal recorrente por categoria de despesa.
+model Budget {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  categoryId  String   @unique @map("category_id") @db.Uuid
+  limitAmount Decimal  @map("limit_amount") @db.Decimal(14, 2)
+  /// Percentual (0-100) a partir do qual um alerta é emitido.
+  alertAt     Int      @default(80) @map("alert_at") @db.SmallInt
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("budgets")
+}
+
+model Goal {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  name         String    @db.VarChar(100)
+  targetAmount Decimal   @map("target_amount") @db.Decimal(14, 2)
+  dueDate      DateTime? @map("due_date") @db.Date
+  completedAt  DateTime? @map("completed_at")
+  archivedAt   DateTime? @map("archived_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId])
+  @@map("goals")
+}
+
+/// Aporte (positivo) ou resgate (negativo) em uma meta. O saldo da meta é a soma.
+model GoalContribution {
+  id        String   @id @default(uuid()) @db.Uuid
+  goalId    String   @map("goal_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  amount    Decimal  @db.Decimal(14, 2)
+  note      String?  @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+  @@index([userId])
+  @@map("goal_contributions")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(120)
+  body      String           @db.VarChar(500)
+  /// Chave de deduplicação (ex.: "budget:<id>:2026-11:80") para não repetir alertas.
+  dedupeKey String?          @map("dedupe_key") @db.VarChar(160)
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model Insight {
+  id          String           @id @default(uuid()) @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  kind        InsightKind
+  title       String           @db.VarChar(120)
+  description String           @db.VarChar(600)
+  amount      Decimal?         @db.Decimal(14, 2)
+  feedback    InsightFeedback?
+  dataHash    String           @map("data_hash") @db.VarChar(64)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("insights")
+}
+
+/// Trilha de auditoria para eventos sensíveis (login, troca de senha, exclusão de conta...).
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(60)
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @map("user_agent") @db.VarChar(512)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
