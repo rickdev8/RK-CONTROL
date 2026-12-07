@@ -1,0 +1,55 @@
+.report-summary { padding: 20px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.report-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+.report-summary-head .eyebrow { color: var(--jade); }
+.report-summary-head h2 { margin: 5px 0 0; font-size: 16px; font-weight: 650; letter-spacing: -.35px; }
+.report-period-count { padding: 6px 9px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted-text); background: var(--surface-soft); font-size: 8px; white-space: nowrap; }
+.report-summary-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 12px; }
+.report-balance-card { min-height: 158px; display: flex; flex-direction: column; justify-content: center; padding: 18px 20px; border-radius: 8px; color: #f2f5ec; background: #17312d; }
+.report-balance-label { display: flex; align-items: center; gap: 7px; color: #b8ccc0; font-size: 9px; }
+.report-balance-label > span { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; color: #c0e1ce; background: #ffffff15; }
+.report-balance-card > strong { margin: 11px 0 7px; font-family: var(--font-plex-mono), monospace; font-size: clamp(24px, 2.6vw, 32px); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -1.3px; }
+.report-balance-card > p { display: flex; align-items: center; gap: 5px; margin: 0; color: #bdcfc4; font-size: 8px; }
+.report-balance-card > p svg { color: #aad1b8; }
+.report-balance-meter { height: 4px; overflow: hidden; margin-top: 14px; border-radius: 4px; background: #ffffff25; }
+.report-balance-meter > span { height: 100%; display: block; border-radius: inherit; background: #92c4a6; }
+.report-flow-summary { display: flex; flex-direction: column; justify-content: center; padding: 0 5px; }
+.report-flow-item { min-height: 72px; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.report-flow-item:last-child { border-bottom: 0; }
+.report-flow-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; }
+.report-flow-icon.income { color: #357c64; background: #167a6818; }
+.report-flow-icon.expense { color: #9c7136; background: #d59a451c; }
+.report-flow-item > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.report-flow-item > div > span { color: var(--body-text); font-size: 10px; font-weight: 700; }
+.report-flow-item small { color: var(--muted-text); font-size: 8px; }
+.report-flow-item > strong { color: var(--ink); font-family: var(--font-plex-mono), monospace; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report-flow-item:first-child > strong { color: #367a64; }
+.report-flow-item:last-child > strong { color: #9a713b; }
+.report-panel { padding: 19px; margin-top: 14px; }
+.report-chart { height: 300px; margin-top: 20px; }
+@media (max-width: 640px) {
+  .report-summary { padding: 14px; }
+  .report-summary-head { align-items: flex-start; gap: 8px; }
+  .report-summary-head h2 { font-size: 14px; }
+  .report-summary-layout { grid-template-columns: 1fr; gap: 7px; }
+  .report-balance-card { min-height: 140px; padding: 15px; }
+  .report-balance-card > strong { font-size: 25px; }
+  .report-flow-summary { padding: 0 3px; }
+  .report-flow-item { min-height: 64px; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; padding: 8px 2px; }
+  .report-flow-item > strong { font-size: 11px; }
+  .report-chart { height: 220px; }
+}
+.report-date-filters label { min-width: 0; display: flex; flex-direction: column; gap: 5px; color: var(--body-text); font-size: 9px; font-weight: 650; }
+.report-date-filters select { min-width: 0; height: 35px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: var(--surface); font-size: 9px; }
+.report-date-filters { display: flex; align-items: center; gap: 8px; }
+.report-date-filters label { font-size: 8px; }
+.report-date-filters select { width: 135px; }
+@media (max-width: 640px) {
+  .report-panel .panel-heading { flex-direction: column; align-items: stretch; }
+  .report-date-filters { display: grid; grid-template-columns: 1fr 1fr; }
+  .report-date-filters select { width: 100%; }
+}
+.report-date-filters { padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); }
+.report-date-filters label { min-height: auto; }
+@media (max-width: 640px) {
+  .report-date-filters { width: 100%; padding: 7px; }
+}

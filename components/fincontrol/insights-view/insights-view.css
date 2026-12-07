@@ -1,0 +1,57 @@
+.ai-intro { position: relative; display: flex; align-items: center; gap: 20px; padding: 25px 26px; margin-bottom: 16px; border: 1px solid #c4d9cd; border-radius: 9px; background: var(--mint); }
+.ai-orbit { width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid #167a6845; border-radius: 50%; color: var(--jade); }
+.ai-intro .eyebrow { color: var(--jade); }
+.ai-intro h2 { margin: 7px 0 6px; font-size: 19px; font-weight: 650; letter-spacing: -.5px; }
+.ai-intro p { max-width: 720px; margin: 0; color: var(--body-text); font-size: 11px; line-height: 1.65; }
+.ai-tag { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 8px; border: 1px solid #167a6845; border-radius: 5px; color: var(--jade); font-size: 8px; white-space: nowrap; }
+.ai-refresh-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #167a6845; border-radius: 5px; color: var(--jade); background: var(--surface); font-size: 10px; font-weight: 650; }
+.ai-refresh-btn:disabled { opacity: .6; cursor: wait; }
+.insight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.insight-card { display: flex; flex-direction: column; min-height: 238px; padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.insight-card-top { display: flex; justify-content: space-between; align-items: center; color: var(--jade); }
+.insight-card.attention .insight-card-top { color: #ad7c36; }
+.insight-card.positive .insight-card-top { color: #597b60; }
+.insight-card h3 { margin: 17px 0 8px; font-size: 13px; letter-spacing: -.2px; }
+.insight-card p { margin: 0; color: var(--muted-text); font-size: 10px; line-height: 1.7; }
+.insight-amount { margin-top: 10px; color: var(--jade); font-family: var(--font-plex-mono), monospace; font-size: 17px; font-weight: 500; }
+.insight-amount small { color: var(--muted-text); font-family: var(--font-manrope), sans-serif; font-size: 8px; font-weight: 500; }
+.feedback { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 13px; }
+.feedback span { margin-right: auto; color: var(--muted-text); font-size: 8px; }
+.feedback button { min-height: 26px; padding: 0 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--body-text); background: var(--surface); font-size: 8px; }
+.feedback button:disabled { color: var(--jade); border-color: #167a6860; }
+.ask-panel { padding: 19px; margin-top: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.ask-heading { display: flex; align-items: center; gap: 10px; }
+.ask-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 8px; color: var(--jade); background: var(--mint); }
+.ask-heading h2 { margin: 0 0 4px; font-size: 12px; }
+.ask-heading p { margin: 0; color: var(--muted-text); font-size: 9px; }
+.ask-form { display: flex; gap: 8px; margin-top: 15px; }
+.ask-form input { min-width: 0; flex: 1; height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface); font-size: 10px; }
+.ask-form .primary-button { min-height: 40px; }
+.suggested-questions { display: flex; gap: 7px; margin-top: 10px; }
+.suggested-questions button { min-height: 28px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted-text); background: var(--surface); font-size: 8px; }
+.answer-box { display: flex; gap: 9px; padding: 12px; margin-top: 12px; border-radius: 7px; background: var(--surface-soft); }
+.answer-avatar { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 6px; color: var(--jade); background: var(--mint); }
+.answer-box p { margin: 3px 0; color: var(--body-text); font-size: 10px; line-height: 1.6; }
+.ai-disclaimer { margin: 10px 0 0; color: var(--muted-text); font-size: 8px; }
+.health-detail { display: flex; align-items: center; gap: 13px; padding: 16px 18px; margin-top: 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+.health-detail > div:nth-child(2) { flex: 1; }
+.health-detail h2 { margin: 0 0 4px; font-size: 11px; }
+.health-detail p { max-width: 760px; margin: 0; color: var(--muted-text); font-size: 9px; line-height: 1.6; }
+@media (max-width: 640px) {
+  .ai-intro { align-items: flex-start; gap: 12px; padding: 17px 14px; }
+  .ai-orbit { width: 37px; height: 37px; }
+  .ai-orbit svg { width: 18px; }
+  .ai-intro h2 { font-size: 15px; }
+  .ai-intro p { font-size: 9px; }
+  .ai-intro .eyebrow { font-size: 8px; }
+  .ai-tag { position: absolute; right: 12px; top: 10px; font-size: 7px; }
+  .insight-grid { grid-template-columns: 1fr; gap: 9px; }
+  .insight-card { min-height: 205px; padding: 14px; }
+  .insight-card h3 { margin-top: 12px; }
+  .ask-panel { padding: 14px; }
+  .ask-form { flex-direction: column; }
+  .ask-form .primary-button { width: 100%; }
+  .suggested-questions { flex-wrap: wrap; }
+  .health-detail { align-items: flex-start; gap: 9px; padding: 13px; }
+  .health-detail p { font-size: 8px; }
+}
